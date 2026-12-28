@@ -422,7 +422,7 @@ class JawView:
         self._od_amount = self._cal_amount[ok]
         self._od_dir = self._cal_dir[ok]
         ref_idx = int(np.argmin(np.abs(self._cal_amount - self._REF_AMOUNT)))
-        self.open_dir = self._cal_dir[ref_idx]
+        self.open_dir = self._base_to_tcp(self._cal_dir[ref_idx])
         self.contact_pattern = np.zeros((1, 3), dtype=np.float32)
         self._jaw_w = float(self.jaw_range[1])
         self.set_opening(self._jaw_w)
@@ -431,6 +431,12 @@ class JawView:
         # invert the pad-gap(amount) calibration (gap decreases as amount rises)
         w = np.clip(width, self.jaw_range[0], self.jaw_range[1])
         return np.interp(w, self._cal_gap[::-1], self._cal_amount[::-1])
+
+    def _base_to_tcp(self, dirs):
+        """Directions (..., 3) from the hand-base frame, in which they are
+        calibrated, to the bound primitive's tcp frame, in which the planners
+        take the opening direction."""
+        return dirs @ self.hand.tcp(f'{self.mode}_center').loc_tf[:3, :3]
 
     # ---- jaw protocol ------------------------------------------------------
     def set_opening(self, width):
@@ -444,7 +450,7 @@ class JawView:
 
     def open_dir_at(self, width):
         """Per-grasp opposition axis: the thumb-pad -> opposing-pad direction at
-        the closure that grips a ``width``-wide object (hand-base frame).
+        the closure that grips a ``width``-wide object (tcp frame).
         Scalar in -> (3,); array in -> (N, 3)."""
         amount = np.clip(self._amount_for(width),
                          self._od_amount[0], self._od_amount[-1])
@@ -452,7 +458,7 @@ class JawView:
         od = np.stack([np.interp(amount, self._od_amount, self._od_dir[:, k])
                        for k in range(3)], axis=1)
         od = od / (np.linalg.norm(od, axis=1, keepdims=True) + oum.eps)
-        od = od.astype(np.float32)
+        od = self._base_to_tcp(od).astype(np.float32)
         return od[0] if np.ndim(width) == 0 else od
 
     def grasp_center_at(self, width):

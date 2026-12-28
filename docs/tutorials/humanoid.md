@@ -38,6 +38,30 @@ Things to notice:
 - Only the `'left_arm_waist'` chain moves; the rest of the body is frozen.
 - Set `ONE_HEADLESS=1` to run the planning/IK validation without a window.
 
+## Unitree G1
+
+`one.robots.humanoids.unitree.g1` provides the 29-dof G1 (rev 1.0):
+
+- `G1` — the bare body. Chains: `'left_arm'`, `'right_arm'`, `'left_arm_waist'`,
+  `'right_arm_waist'`, `'waist'`, `'left_leg'`, `'right_leg'`. Tcps:
+  `'left_flange'`, `'right_flange'`.
+- `G1RH56DFQ` — `G1` with two Inspire **RH56DFQ** hands (`robot.left_hand`,
+  `robot.right_hand`) and planning arms (`robot.left_arm`, `robot.right_arm`).
+
+```python
+from one.robots.humanoids.unitree.g1 import G1RH56DFQ
+
+robot = G1RH56DFQ(pos=(0, 0, G1RH56DFQ.STAND_HEIGHT))   # feet on z = 0
+qs = robot.ik(pos, rotmat, chain='left_arm', tcp=robot.left_hand.tcp('pinch_center'))
+robot.fk(qs=qs[0])   # when a solution was found
+robot.motor_qs       # the 29 joint angles in Unitree's motor order
+```
+
+The root is the pelvis (x forward, z up). Balance is not considered: the legs and
+waist only move if you use their chains. The 10-joint `*_arm_waist` chains use
+the numerical solver and miss some reachable targets, so try several.
+`examples/test_g1_pinch_box.py` plans a pinch pick-and-place with the left arm.
+
 ## Visualizing the skeleton
 
 `L1`'s own `__main__` renders the body translucent (`robot.alpha = 0.3`) and

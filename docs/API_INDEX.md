@@ -554,6 +554,12 @@ _General 6R analytic IK: elimination (Raghavan-Roth) + DFT + eigenproblems, one 
 - **class `FR3Gripper`**
   - methods: `set_opening`, `clone`
 
+## `one.robots.end_effectors.inspire.rh56dfq.rh56dfq`
+
+- `prepare_mechstruct(side, collision_type=ouc.CollisionType.CVXHULL)` — Load one side ('left' / 'right') of the Inspire RH56DFQ hand into a
+- **class `RH56DFQLeft`**
+- **class `RH56DFQRight`**
+
 ## `one.robots.end_effectors.linkerbot.o6.o6`
 
 - `prepare_mechstruct(side, collision_type=ouc.CollisionType.MESH)` — Load one side of the Linkerbot O6 dexterous hand from its standalone
@@ -600,6 +606,14 @@ _General 6R analytic IK: elimination (Raghavan-Roth) + DFT + eigenproblems, one 
 - **class `L1`** — Linx L1 upper-body humanoid, bare (no end-effectors). Arms tip at the
   - methods: `lnk`, `jnt`
 - **class `L1O6`** — Linx L1 with two dexterous Linkerbot O6 hands mounted on the arm
+  - methods: `clone`
+
+## `one.robots.humanoids.unitree.g1.g1`
+
+- `prepare_mechstruct(collision_type=ouc.CollisionType.MESH)` — Load the Unitree G1 (29 dof, rev 1.0) URDF into a MechStruct.
+- **class `G1`** — Unitree G1 humanoid (29 dof, rev 1.0), bare: the arms end at the
+  - methods: `motor_qs`, `lnk`, `jnt`
+- **class `G1RH56DFQ`** — G1 with two Inspire RH56DFQ hands on the arm flanges. Reach with a hand
   - methods: `clone`
 
 ## `one.robots.manipulators.abb.irb140.irb140`
